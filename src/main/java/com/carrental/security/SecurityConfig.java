@@ -115,7 +115,7 @@ public class SecurityConfig {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
-        configuration.addAllowedOrigin("https://snacrentals.vercel.app");
+        configuration.addAllowedOrigin("https://snaccars.vercel.app");
        // configuration.addAllowedOrigin("http://localhost:5173");
         configuration.addAllowedMethod("*");
         configuration.addAllowedHeader("*");
