@@ -30,53 +30,74 @@ public class AuthService {
         this.jwtService = jwtService;
     }
 
-    public LoginResponse login(LoginRequest request) {
 
-        String email = request.getEmail()
-                .trim()
-                .toLowerCase(Locale.ROOT);
+public LoginResponse login(LoginRequest request) {
 
-        // Find user by email
-        User user = userRepository.findByEmail(email)
+    String identifier = request.getIdentifier().trim();
+
+    User user;
+
+    if (identifier.contains("@")) {
+
+        // Login using email
+        String email = identifier.toLowerCase(Locale.ROOT);
+
+        user = userRepository.findByEmail(email)
                 .orElseThrow(() ->
-                    new ResponseStatusException(
-                        HttpStatus.UNAUTHORIZED,
-                        "Invalid email or password"
-                    )
+                        new ResponseStatusException(
+                                HttpStatus.UNAUTHORIZED,
+                                "Invalid email/phone or password"
+                        )
                 );
 
-        // Check whether account is active
-        if (!user.isEnabled()) {
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "Your account is disabled"
-            );
-        }
+    } else {
 
-        // Verify password using BCrypt
-        boolean passwordMatches = passwordEncoder.matches(
-                request.getPassword(),
-                user.getPassword()
-        );
+        // Login using phone number
+        String phone = identifier.replaceAll("[\\s()-]", "");
 
-        if (!passwordMatches) {
-            throw new ResponseStatusException(
-                    HttpStatus.UNAUTHORIZED,
-                    "Invalid email or password"
-            );
-        }
+        user = userRepository.findByPhone(phone)
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.UNAUTHORIZED,
+                                "Invalid email/phone or password"
+                        )
+                );
+    }
 
-        // Generate JWT
-        String token = jwtService.generateToken(user);
-
-        return new LoginResponse(
-                token,
-                "Bearer",
-                900,
-                user.getId(),
-                user.getFullName(),
-                user.getEmail(),
-                user.getRole()
+    // Check whether account is active
+    if (!user.isEnabled()) {
+        throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Your account is disabled"
         );
     }
+
+    // Verify password using BCrypt
+    boolean passwordMatches = passwordEncoder.matches(
+            request.getPassword(),
+            user.getPassword()
+    );
+
+    if (!passwordMatches) {
+        throw new ResponseStatusException(
+                HttpStatus.UNAUTHORIZED,
+                "Invalid email/phone or password"
+        );
+    }
+
+    // Generate JWT
+    String token = jwtService.generateToken(user);
+
+    return new LoginResponse(
+            token,
+            "Bearer",
+            900,
+            user.getId(),
+            user.getFullName(),
+            user.getEmail(),
+            user.getRole()
+    );
+}
+
+
 }
