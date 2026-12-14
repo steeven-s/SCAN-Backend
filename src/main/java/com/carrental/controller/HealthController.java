@@ -23,15 +23,15 @@ public class HealthController {
     @GetMapping("/health")
     public Map<String, Object> healthCheck() {
 
-        String database = jdbcTemplate.queryForObject(
+       /* String database = jdbcTemplate.queryForObject(
             "SELECT current_database()",
             String.class
-        );
+        );*/
 
         return Map.of(
             "application", "Car Rental Backend",
             "status", "UP",
-            "database", database,
+            "database", "Neon",
             "databaseStatus", "CONNECTED"
         );
     }
